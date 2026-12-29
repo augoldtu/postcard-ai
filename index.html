@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประกวดโปสการ์ดคริสต์มาสและปีใหม่ โรงเรียนบ้านหนองตะขบ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Prompt', sans-serif; background: linear-gradient(135deg, #0b2b22 0%, #164033 50%, #3d121a 100%); min-height: 100vh; color: #f8fafc; overflow-x: hidden; }
+        .glass-card { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(245, 215, 142, 0.25); }
+        .gold-text { background: linear-gradient(to right, #f5d78e, #d4af37, #fdf0c2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .snowflake { position: fixed; top: -10px; color: #fff; user-select: none; z-index: 0; pointer-events: none; animation: fall linear infinite; opacity: 0.7; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    </style>
+</head>
+<body class="relative">
+    <div id="snow-container"></div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 glass-card border-b border-amber-200/20 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 to-red-600 flex items-center justify-center shadow-lg">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold gold-text leading-tight">โปสการ์ดคริสต์มาสและปีใหม่ AI</h1>
+                    <p class="text-[11px] text-emerald-100/80">โรงเรียนบ้านหนองตะขบ</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button id="nav-gallery" onclick="switchTab('gallery')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition hover:bg-white/15">ผลงานทั้งหมด</button>
+                <button id="nav-submit" onclick="switchTab('submit')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-amber-500/20 text-amber-200 border border-amber-300/30">ส่งผลงาน</button>
+                <button id="nav-judge" onclick="switchTab('judge')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition hover:bg-white/15">กรรมการให้คะแนน</button>
+                <button id="nav-ranking" onclick="switchTab('ranking')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition hover:bg-white/15">อันดับคะแนน</button>
+                
+                <div class="h-5 w-px bg-white/20 mx-1 hidden sm:block"></div>
+                <span id="role-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-900/80 border border-emerald-400/30 text-emerald-200">🎓 นักเรียน</span>
+                <button id="auth-btn" onclick="openLoginModal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-amber-600 text-slate-900 hover:brightness-110 transition shadow">เข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Hero -->
+        <div id="hero-banner" class="text-center mb-8">
+            <h2 class="text-2xl sm:text-4xl font-bold gold-text mb-2">ประกวดภาพวาดจาก AI "โปสการ์ดคริสต์มาสและปีใหม่"</h2>
+            <p class="text-sm sm:text-base text-emerald-100/85">โรงเรียนบ้านหนองตะขบ • ระดับชั้นมัธยมศึกษาปีที่ 1 - 3</p>
+        </div>
+
+        <!-- TAB 1: Gallery -->
+        <section id="tab-gallery" class="hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <h3 class="text-lg font-semibold text-amber-200 flex items-center gap-2"><i data-lucide="image" class="w-5 h-5"></i> แกลเลอรีผลงานทั้งหมด</h3>
+                <div class="flex gap-1.5">
+                    <button onclick="filterGallery('ทั้งหมด')" class="filter-btn px-3 py-1 rounded-full text-xs bg-amber-400 text-slate-900 font-semibold">ทั้งหมด</button>
+                    <button onclick="filterGallery('ม.1')" class="filter-btn px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20">ม.1</button>
+                    <button onclick="filterGallery('ม.2')" class="filter-btn px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20">ม.2</button>
+                    <button onclick="filterGallery('ม.3')" class="filter-btn px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20">ม.3</button>
+                </div>
+            </div>
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 2: Submit Form (2 Steps) -->
+        <section id="tab-submit" class="max-w-2xl mx-auto">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl">
+                <h3 class="text-xl font-bold gold-text mb-1 flex items-center gap-2"><i data-lucide="upload-cloud" class="w-6 h-6 text-amber-300"></i> ส่งผลงานเข้าประกวด</h3>
+                <p class="text-xs text-emerald-100/75 mb-6">กรุณากรอกชื่อ-นามสกุล และเลือกระดับชั้นให้ครบถ้วน เพื่อปลดล็อกช่องแนบผลงาน</p>
+
+                <form id="submit-form" class="space-y-5">
+                    <!-- Step 1 -->
+                    <div class="p-4 rounded-xl bg-black/25 border border-amber-300/30 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-amber-200">ขั้นตอนที่ 1: ข้อมูลนักเรียน</span>
+                            <span id="step1-status" class="text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/30">กรอกให้ครบเพื่อปลดล็อก</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-emerald-100/90 mb-1">ชื่อ-นามสกุลนักเรียน *</label>
+                                <input type="text" id="student-name" oninput="checkStep1()" required placeholder="เช่น ด.ช.สมชาย ใจดี" class="w-full px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/20 text-sm focus:outline-none focus:border-amber-400 text-white placeholder-white/40">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-emerald-100/90 mb-1">ระดับชั้น *</label>
+                                <select id="student-grade" onchange="checkStep1()" required class="w-full px-3.5 py-2.5 rounded-lg bg-emerald-950 border border-white/20 text-sm focus:outline-none focus:border-amber-400 text-white">
+                                    <option value="">-- เลือกระดับชั้น --</option>
+                                    <option value="ม.1">มัธยมศึกษาปีที่ 1 (ม.1)</option>
+                                    <option value="ม.2">มัธยมศึกษาปีที่ 2 (ม.2)</option>
+                                    <option value="ม.3">มัธยมศึกษาปีที่ 3 (ม.3)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 (Locked until Step 1 complete) -->
+                    <div id="step2-wrapper" class="relative p-4 rounded-xl bg-black/25 border border-white/15 space-y-4 opacity-50 pointer-events-none transition">
+                        <div id="step2-lock-overlay" class="absolute inset-0 z-10 rounded-xl flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
+                            <div class="px-4 py-2 rounded-full bg-slate-900/90 border border-amber-300/40 text-amber-200 text-xs flex items-center gap-2">
+                                <i data-lucide="lock" class="w-4 h-4"></i> กรอกชื่อและเลือกระดับชั้นด้านบนก่อน
+                            </div>
+                        </div>
+
+                        <span class="text-sm font-semibold text-amber-200 block">ขั้นตอนที่ 2: รายละเอียดและไฟล์ผลงาน</span>
+                        <div>
+                            <label class="block text-xs text-emerald-100/90 mb-1">ชื่อผลงาน *</label>
+                            <input type="text" id="art-title" required placeholder="เช่น คืนคริสต์มาสแสนอบอุ่นที่หนองตะขบ" class="w-full px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/20 text-sm focus:outline-none focus:border-amber-400 text-white placeholder-white/40">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-emerald-100/90 mb-1">คำอธิบาย / Prompt ที่ใช้สร้างภาพ (ไม่บังคับ)</label>
+                            <textarea id="art-prompt" rows="2" placeholder="ระบุแนวคิดหรือคำสั่ง AI ที่ใช้..." class="w-full px-3.5 py-2 rounded-lg bg-white/10 border border-white/20 text-sm focus:outline-none focus:border-amber-400 text-white placeholder-white/40"></textarea>
+                        </div>
+
+                        <div>
+                            <div class="flex gap-2 mb-2">
+                                <button type="button" onclick="setUploadMode('file')" id="mode-file-btn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 text-slate-900">อัปโหลดไฟล์ภาพ</button>
+                                <button type="button" onclick="setUploadMode('url')" id="mode-url-btn" class="px-3 py-1 rounded-lg text-xs bg-white/10 text-white">วางลิงก์รูปภาพ (URL)</button>
+                            </div>
+
+                            <div id="upload-file-box">
+                                <input type="file" id="art-file" accept="image/*" onchange="handleFileSelect(event)" class="w-full text-xs text-emerald-100 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-amber-500/20 file:text-amber-200 hover:file:bg-amber-500/30 cursor-pointer">
+                            </div>
+                            <div id="upload-url-box" class="hidden">
+                                <input type="url" id="art-url" oninput="handleUrlPreview(this.value)" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/20 text-sm focus:outline-none focus:border-amber-400 text-white">
+                            </div>
+
+                            <div id="preview-box" class="hidden mt-3 relative rounded-xl overflow-hidden border border-amber-300/30 bg-black/40">
+                                <img id="img-preview" src="" class="w-full max-h-64 object-contain mx-auto">
+                                <button type="button" onclick="clearSelectedImage()" class="absolute top-2 right-2 p-1.5 rounded-full bg-red-600/90 text-white hover:bg-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submit-btn" disabled class="w-full py-3 rounded-xl font-bold text-slate-900 bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 hover:brightness-110 transition flex items-center justify-center gap-2 shadow-lg disabled:opacity-50">
+                            <i data-lucide="send" class="w-5 h-5"></i> ส่งผลงานเข้าประกวด
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 3: Judge Dashboard -->
+        <section id="tab-judge" class="hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h3 class="text-lg font-bold gold-text flex items-center gap-2"><i data-lucide="award" class="w-5 h-5 text-amber-300"></i> <span id="judge-title">ระบบกรรมการให้คะแนน</span></h3>
+                    <p id="judge-subtitle" class="text-xs text-emerald-100/75"></p>
+                </div>
+                <select id="admin-grade-filter" onchange="renderJudgeDashboard()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-950 border border-amber-300/40 text-xs text-amber-100">
+                    <option value="ทั้งหมด">ดูทุกระดับชั้น</option>
+                    <option value="ม.1">เฉพาะ ม.1</option>
+                    <option value="ม.2">เฉพาะ ม.2</option>
+                    <option value="ม.3">เฉพาะ ม.3</option>
+                </select>
+            </div>
+            <div id="judge-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- TAB 4: Rankings -->
+        <section id="tab-ranking" class="hidden">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold gold-text">สรุปอันดับคะแนนการประกวด</h3>
+                <p id="ranking-subtitle" class="text-xs sm:text-sm text-emerald-100/80 mt-1">คำนวณและจัดอันดับอัตโนมัติจากคะแนนของครูประจำชั้นแต่ละระดับชั้น (เต็ม 100 คะแนน)</p>
+            </div>
+            <div id="ranking-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 mt-12 border-t border-white/10 py-6 text-center text-xs text-emerald-100/70">
+        <p class="font-medium text-amber-200">ผู้พัฒนา: ครูเนรมิต เหล็กคงสันเทียะ</p>
+        <p class="mt-1">โรงเรียนบ้านหนองตะขบ • กิจกรรมประกวดโปสการ์ดคริสต์มาสและปีใหม่</p>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-card bg-emerald-950/95 rounded-2xl max-w-sm w-full p-6 border border-amber-300/40 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="text-lg font-bold gold-text">เข้าสู่ระบบจัดการ / กรรมการ</h4>
+                <button onclick="closeLoginModal()" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-emerald-100 mb-1">เลือกบทบาท</label>
+                    <select id="login-role" class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border border-white/20 text-sm text-white">
+                        <option value="judge_m1">กรรมการประจำชั้น ม.1</option>
+                        <option value="judge_m2">กรรมการประจำชั้น ม.2</option>
+                        <option value="judge_m3">กรรมการประจำชั้น ม.3</option>
+                        <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-emerald-100 mb-1">รหัสผ่าน</label>
+                    <input type="password" id="login-pin" required placeholder="กรอกรหัสผ่าน" class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border border-white/20 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl font-bold bg-gradient-to-r from-amber-400 to-amber-600 text-slate-900 hover:brightness-110 transition">ยืนยันเข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Score Modal -->
+    <div id="score-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card bg-emerald-950/95 rounded-2xl max-w-md w-full p-6 border border-amber-300/40 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-lg font-bold gold-text">ให้คะแนนผลงาน</h4>
+                <button onclick="closeScoreModal()" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p id="sc-art-info" class="text-xs text-amber-100/90 mb-4"></p>
+            <form id="score-form" class="space-y-3">
+                <input type="hidden" id="sc-art-id">
+                <div>
+                    <label class="block text-xs text-emerald-100 mb-1">ความคิดสร้างสรรค์ (เต็ม 40)</label>
+                    <input type="number" id="sc-c1" min="0" max="40" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/20 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-emerald-100 mb-1">ความสวยงามและองค์ประกอบ (เต็ม 30)</label>
+                    <input type="number" id="sc-c2" min="0" max="30" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/20 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-emerald-100 mb-1">ความสอดคล้องกับหัวข้อ (เต็ม 30)</label>
+                    <input type="number" id="sc-c3" min="0" max="30" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/20 text-sm text-white">
+                </div>
+                <button type="submit" class="w-full mt-2 py-2.5 rounded-xl font-bold bg-gradient-to-r from-amber-400 to-amber-600 text-slate-900 hover:brightness-110 transition">บันทึกคะแนน</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+    <!-- Main Script (Google Sheets Backend) -->
+    <script>
+        // *** นำ URL ของ Google Apps Script Web App มาวางระหว่างเครื่องหมาย ' ' ตรงนี้ ***
+        const SHEET_API_URL = '';
+
+        const JUDGE_PINS = { 'ม.1': '1111', 'ม.2': '2222', 'ม.3': '3333' };
+        const ADMIN_PIN = 'admin1234';
+
+        let artworks = [];
+        let currentFilter = 'ทั้งหมด';
+        let currentJudge = null;
+        let currentRole = 'student';
+        let uploadMode = 'file';
+        let compressedBase64 = '';
+
+        function initSnowfall() {
+            const container = document.getElementById('snow-container');
+            if (!container) return;
+            for (let i = 0; i < 30; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = '❄';
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+                flake.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                flake.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const color = type === 'success' ? 'bg-emerald-700 border-emerald-400' : type === 'error' ? 'bg-red-700 border-red-400' : 'bg-slate-800 border-amber-400';
+            el.className = `px-4 py-2.5 rounded-xl border text-white text-xs sm:text-sm shadow-xl ${color}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        async function loadArtworksFromSheet() {
+            if (!SHEET_API_URL) {
+                renderGallery();
+                renderRankings();
+                return;
+            }
+            try {
+                const res = await fetch(SHEET_API_URL);
+                const json = await res.json();
+                if (json.status === 'success' && Array.isArray(json.data)) {
+                    artworks = json.data;
+                    renderGallery();
+                    renderRankings();
+                    if (currentRole.startsWith('judge_') || currentRole === 'admin') {
+                        renderJudgeDashboard();
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้', 'error');
+            }
+        }
+
+        function applyRoleUI() {
+            const isStudent = currentRole === 'student';
+            const isAdmin = currentRole === 'admin';
+            const isJudge = currentRole.startsWith('judge_');
+
+            document.getElementById('nav-gallery')?.classList.toggle('hidden', !isAdmin);
+            document.getElementById('nav-judge')?.classList.toggle('hidden', !(isJudge || isAdmin));
+            document.getElementById('admin-grade-filter')?.classList.toggle('hidden', !isAdmin);
+
+            const badge = document.getElementById('role-badge');
+            const authBtn = document.getElementById('auth-btn');
+            if (isStudent) {
+                badge.textContent = '🎓 นักเรียน';
+                authBtn.textContent = 'เข้าสู่ระบบ';
+                authBtn.onclick = openLoginModal;
+            } else if (isAdmin) {
+                badge.textContent = '👑 ผู้ดูแลระบบ (Admin)';
+                authBtn.textContent = 'ออกจากระบบ';
+                authBtn.onclick = logout;
+            } else {
+                badge.textContent = `🧑‍🏫 กรรมการ ${currentJudge?.grade || ''}`;
+                authBtn.textContent = 'ออกจากระบบ';
+                authBtn.onclick = logout;
+            }
+            renderRankings();
+            if (isJudge || isAdmin) renderJudgeDashboard();
+        }
+
+        function switchTab(tab) {
+            ['gallery', 'submit', 'judge', 'ranking'].forEach(t => {
+                document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tab);
+                const nav = document.getElementById('nav-' + t);
+                if (nav) {
+                    if (t === tab) nav.classList.add('bg-amber-500/20', 'text-amber-200', 'border', 'border-amber-300/30');
+                    else nav.classList.remove('bg-amber-500/20', 'text-amber-200', 'border', 'border-amber-300/30');
+                }
+            });
+            if (tab === 'gallery') renderGallery();
+            if (tab === 'ranking') renderRankings();
+            if (tab === 'judge') renderJudgeDashboard();
+        }
+
+        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const pin = document.getElementById('login-pin').value.trim();
+
+            if (role === 'admin' && pin === ADMIN_PIN) {
+                currentRole = 'admin';
+                currentJudge = { name: 'Admin', grade: 'ทั้งหมด' };
+            } else if (role === 'judge_m1' && pin === JUDGE_PINS['ม.1']) {
+                currentRole = 'judge_m1';
+                currentJudge = { name: 'ครูประจำชั้น ม.1', grade: 'ม.1' };
+            } else if (role === 'judge_m2' && pin === JUDGE_PINS['ม.2']) {
+                currentRole = 'judge_m2';
+                currentJudge = { name: 'ครูประจำชั้น ม.2', grade: 'ม.2' };
+            } else if (role === 'judge_m3' && pin === JUDGE_PINS['ม.3']) {
+                currentRole = 'judge_m3';
+                currentJudge = { name: 'ครูประจำชั้น ม.3', grade: 'ม.3' };
+            } else {
+                showToast('รหัสผ่านไม่ถูกต้อง', 'error');
+                return;
+            }
+            closeLoginModal();
+            document.getElementById('login-pin').value = '';
+            applyRoleUI();
+            switchTab(currentRole === 'admin' ? 'gallery' : 'judge');
+            showToast('เข้าสู่ระบบสำเร็จ', 'success');
+        });
+
+        function logout() {
+            currentRole = 'student';
+            currentJudge = null;
+            applyRoleUI();
+            switchTab('submit');
+            showToast('ออกจากระบบแล้ว', 'info');
+        }
+
+        // Step 1 Check
+        function checkStep1() {
+            const name = document.getElementById('student-name').value.trim();
+            const grade = document.getElementById('student-grade').value;
+            const ready = name.length > 0 && grade !== '';
+            const w = document.getElementById('step2-wrapper');
+            const o = document.getElementById('step2-lock-overlay');
+            const s = document.getElementById('step1-status');
+            const btn = document.getElementById('submit-btn');
+
+            if (ready) {
+                w.classList.remove('opacity-50', 'pointer-events-none');
+                o.classList.add('hidden');
+                s.textContent = 'ปลดล็อกแล้ว';
+                s.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+                btn.disabled = false;
+            } else {
+                w.classList.add('opacity-50', 'pointer-events-none');
+                o.classList.remove('hidden');
+                s.textContent = 'กรอกให้ครบเพื่อปลดล็อก';
+                s.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/30';
+                btn.disabled = true;
+            }
+        }
+
+        function setUploadMode(mode) {
+            uploadMode = mode;
+            document.getElementById('upload-file-box').classList.toggle('hidden', mode !== 'file');
+            document.getElementById('upload-url-box').classList.toggle('hidden', mode !== 'url');
+            document.getElementById('mode-file-btn').className = mode === 'file' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 text-slate-900' : 'px-3 py-1 rounded-lg text-xs bg-white/10 text-white';
+            document.getElementById('mode-url-btn').className = mode === 'url' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-400 text-slate-900' : 'px-3 py-1 rounded-lg text-xs bg-white/10 text-white';
+            clearSelectedImage();
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 700;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('img-preview').src = compressedBase64;
+                    document.getElementById('preview-box').classList.remove('hidden');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUrlPreview(url) {
+            if (url && url.startsWith('http')) {
+                document.getElementById('img-preview').src = url;
+                document.getElementById('preview-box').classList.remove('hidden');
+            } else {
+                document.getElementById('preview-box').classList.add('hidden');
+            }
+        }
+
+        function clearSelectedImage() {
+            compressedBase64 = '';
+            document.getElementById('art-file').value = '';
+            document.getElementById('art-url').value = '';
+            document.getElementById('img-preview').src = '';
+            document.getElementById('preview-box').classList.add('hidden');
+        }
+
+        // Submit Form
+        document.getElementById('submit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const studentName = document.getElementById('student-name').value.trim();
+            const grade = document.getElementById('student-grade').value;
+            const title = document.getElementById('art-title').value.trim();
+            const prompt = document.getElementById('art-prompt').value.trim();
+            const imageUrl = uploadMode === 'file' ? compressedBase64 : document.getElementById('art-url').value.trim();
+
+            if (!imageUrl) {
+                showToast('กรุณาแนบไฟล์รูปภาพหรือวางลิงก์รูปภาพก่อนส่ง', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'กำลังส่งผลงาน...';
+
+            try {
+                if (SHEET_API_URL) {
+                    const res = await fetch(SHEET_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'submit', title, studentName, grade, prompt: prompt || '-', imageUrl })
+                    });
+                    const json = await res.json();
+                    if (json.status !== 'success') throw new Error(json.message || 'บันทึกไม่สำเร็จ');
+                    await loadArtworksFromSheet();
+                } else {
+                    artworks.unshift({ id: 'art_' + Date.now(), title, studentName, grade, prompt: prompt || '-', imageUrl, score: null, createdAt: Date.now() });
+                    renderGallery();
+                    renderRankings();
+                }
+                e.target.reset();
+                clearSelectedImage();
+                checkStep1();
+                showToast('ส่งผลงานเข้าประกวดเรียบร้อยแล้ว!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('ส่งผลงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', 'error');
+            } finally {
+                btn.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> ส่งผลงานเข้าประกวด`;
+                checkStep1();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        });
+
+        function filterGallery(g) {
+            currentFilter = g;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.className = b.textContent === g ? 'filter-btn px-3 py-1 rounded-full text-xs bg-amber-400 text-slate-900 font-semibold' : 'filter-btn px-3 py-1 rounded-full text-xs bg-white/10 hover:bg-white/20';
+            });
+            renderGallery();
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            if (!grid) return;
+            const list = currentFilter === 'ทั้งหมด' ? artworks : artworks.filter(a => a.grade === currentFilter);
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 glass-card rounded-2xl text-emerald-100/60 text-sm">ยังไม่มีผลงานในหมวดนี้</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(a => `
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+                    <img src="${a.imageUrl}" class="w-full h-56 object-cover bg-black/40" alt="${a.title}">
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">${a.grade}</span>
+                            <h4 class="font-bold text-white mt-2 text-sm">${a.title}</h4>
+                            <p class="text-xs text-emerald-100/75 mt-0.5">${a.studentName}</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-white/10 flex justify-between items-center text-xs">
+                            <span class="text-emerald-100/60">สถานะ</span>
+                            <span class="${a.score ? 'text-amber-300 font-bold' : 'text-white/50'}">${a.score ? a.score.total + ' คะแนน' : 'รอตรวจ'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderJudgeDashboard() {
+            const grid = document.getElementById('judge-grid');
+            if (!grid || !currentJudge) return;
+            const targetGrade = currentRole === 'admin' ? document.getElementById('admin-grade-filter').value : currentJudge.grade;
+            document.getElementById('judge-title').textContent = currentRole === 'admin' ? 'จัดการและตรวจผลงาน (Admin)' : `กรรมการให้คะแนน ${currentJudge.grade}`;
+            document.getElementById('judge-subtitle').textContent = targetGrade === 'ทั้งหมด' ? 'แสดงผลงานทุกระดับชั้น' : `แสดงเฉพาะผลงานระดับชั้น ${targetGrade}`;
+
+            const list = targetGrade === 'ทั้งหมด' ? artworks : artworks.filter(a => a.grade === targetGrade);
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 glass-card rounded-2xl text-emerald-100/60 text-sm">ยังไม่มีผลงานให้ตรวจในระดับชั้นนี้</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(a => `
+                <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+                    <img src="${a.imageUrl}" class="w-full h-52 object-cover bg-black/40">
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200">${a.grade}</span>
+                                <span class="text-xs font-bold ${a.score ? 'text-emerald-300' : 'text-red-300'}">${a.score ? a.score.total + '/100 คะแนน' : 'ยังไม่ให้คะแนน'}</span>
+                            </div>
+                            <h4 class="font-bold text-white mt-2 text-sm">${a.title}</h4>
+                            <p class="text-xs text-emerald-100/80">${a.studentName}</p>
+                        </div>
+                        <button onclick="openScoreModal('${a.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-900 hover:brightness-110 transition">
+                            ${a.score ? 'แก้ไขคะแนน' : 'ให้คะแนน'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openScoreModal(id) {
+            const item = artworks.find(a => a.id === id);
+            if (!item) return;
+            document.getElementById('sc-art-id').value = item.id;
+            document.getElementById('sc-art-info').textContent = `${item.title} — ${item.studentName} (${item.grade})`;
+            document.getElementById('sc-c1').value = item.score?.c1 ?? '';
+            document.getElementById('sc-c2').value = item.score?.c2 ?? '';
+            document.getElementById('sc-c3').value = item.score?.c3 ?? '';
+            document.getElementById('score-modal').classList.remove('hidden');
+        }
+        function closeScoreModal() { document.getElementById('score-modal').classList.add('hidden'); }
+
+        document.getElementById('score-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('sc-art-id').value;
+            const item = artworks.find(a => a.id === id);
+            if (!item) return;
+            const c1 = parseInt(document.getElementById('sc-c1').value) || 0;
+            const c2 = parseInt(document.getElementById('sc-c2').value) || 0;
+            const c3 = parseInt(document.getElementById('sc-c3').value) || 0;
+            const scoreData = { c1, c2, c3, total: c1 + c2 + c3, judgeName: currentJudge?.name || 'กรรมการ' };
+
+            try {
+                if (SHEET_API_URL) {
+                    const res = await fetch(SHEET_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'score', id, score: scoreData })
+                    });
+                    const json = await res.json();
+                    if (json.status !== 'success') throw new Error(json.message);
+                    await loadArtworksFromSheet();
+                } else {
+                    item.score = scoreData;
+                    renderJudgeDashboard();
+                    renderRankings();
+                }
+                closeScoreModal();
+                showToast('บันทึกคะแนนเรียบร้อยแล้ว!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('บันทึกคะแนนไม่สำเร็จ', 'error');
+            }
+        });
+
+        function renderRankings() {
+            const container = document.getElementById('ranking-container');
+            if (!container) return;
+            const isStudent = currentRole === 'student';
+            document.getElementById('ranking-subtitle').textContent = isStudent ? 'ประกาศผลรางวัลชนะเลิศอันดับ 1 ของแต่ละระดับชั้น' : 'คำนวณและจัดอันดับอัตโนมัติจากคะแนนของครูประจำชั้นแต่ละระดับชั้น (เต็ม 100 คะแนน)';
+
+            const grades = ['ม.1', 'ม.2', 'ม.3'];
+            container.innerHTML = grades.map(g => {
+                const ranked = artworks.filter(a => a.grade === g && a.score !== null).sort((a, b) => b.score.total - a.score.total);
+                const list = isStudent ? ranked.slice(0, 1) : ranked;
+                return `
+                    <div class="glass-card rounded-2xl p-5">
+                        <h4 class="text-lg font-bold gold-text mb-4 text-center">ระดับชั้น ${g}</h4>
+                        ${list.length === 0 ? `<p class="text-center text-xs text-emerald-100/50 py-6">ยังไม่มีผลคะแนน</p>` : list.map((item, idx) => `
+                            <div class="flex items-center gap-3 p-3 rounded-xl mb-2.5 ${idx === 0 ? 'bg-amber-400/20 border border-amber-300/50' : 'bg-white/5 border border-white/10'}">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${idx === 0 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">${idx + 1}</div>
+                                <img src="${item.imageUrl}" class="w-12 h-12 rounded-lg object-cover shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-bold text-white truncate">${item.title}</p>
+                                    <p class="text-[11px] text-emerald-100/80 truncate">${item.studentName}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <p class="text-sm font-bold text-amber-300">${item.score.total}</p>
+                                    <p class="text-[10px] text-white/50">คะแนน</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.onload = async () => {
+            initSnowfall();
+            applyRoleUI();
+            switchTab('submit');
+            await loadArtworksFromSheet();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
